@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EXR Player | Electron + Rust Byte Engine</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at top left, #2b1055, #100522 45%, #06030d 100%);
+        color: #f8f6ff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      header {
+        padding: 3.5rem 6vw 2rem;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(140, 122, 255, 0.2);
+        border: 1px solid rgba(165, 142, 255, 0.6);
+        font-size: 0.85rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        font-size: clamp(2.6rem, 4vw, 4.1rem);
+        margin: 1.2rem 0 0.8rem;
+      }
+
+      .lead {
+        max-width: 640px;
+        font-size: 1.1rem;
+        line-height: 1.6;
+        color: rgba(248, 246, 255, 0.75);
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+        padding: 0 6vw 3rem;
+      }
+
+      .card {
+        padding: 1.6rem;
+        border-radius: 20px;
+        background: rgba(16, 12, 30, 0.8);
+        border: 1px solid rgba(136, 126, 199, 0.35);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 24px 45px rgba(8, 5, 20, 0.4);
+      }
+
+      .card h2 {
+        margin-top: 0;
+        font-size: 1.2rem;
+      }
+
+      .card ul {
+        padding-left: 1.1rem;
+        margin: 0.6rem 0 0;
+        color: rgba(248, 246, 255, 0.7);
+      }
+
+      .footer {
+        padding: 2.5rem 6vw 3rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid rgba(136, 126, 199, 0.25);
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 999px;
+        border: 1px solid rgba(166, 138, 255, 0.8);
+        color: #f8f6ff;
+        text-decoration: none;
+        background: rgba(89, 75, 180, 0.4);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 30px rgba(89, 75, 180, 0.35);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.35rem 0.85rem;
+        border-radius: 999px;
+        background: rgba(248, 246, 255, 0.1);
+        border: 1px solid rgba(248, 246, 255, 0.15);
+        font-size: 0.85rem;
+      }
+
+      @media (max-width: 720px) {
+        header {
+          padding: 3rem 8vw 2rem;
+        }
+
+        main {
+          padding: 0 8vw 2.5rem;
+        }
+
+        .footer {
+          padding: 2.5rem 8vw;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="badge">EXR Player Prototype</span>
+      <h1>Electron &amp; Rust Byte Engine for EXR Playback</h1>
+      <p class="lead">
+        A lightweight EXR sequence player built on Electron for UI and a Rust byte pipeline
+        for decoding, caching, and color-managed playback. The goal: instant scrubbing of
+        high-dynamic-range footage without the bloat.
+      </p>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Playback Pipeline</h2>
+        <ul>
+          <li>Rust decoder streams OpenEXR tiles in parallel.</li>
+          <li>Byte-packed frame cache keeps GPU uploads fast.</li>
+          <li>Electron host coordinates timeline &amp; I/O threads.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Core Features</h2>
+        <ul>
+          <li>HDR waveform scope and false color overlay.</li>
+          <li>Per-shot LUT management with OCIO support.</li>
+          <li>Frame-accurate bookmarking and review notes.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Performance Targets</h2>
+        <ul>
+          <li>4K EXR sequences at 24-60fps on workstation GPUs.</li>
+          <li>Zero-copy buffer sharing between Rust and WebGL.</li>
+          <li>Predictive caching for next/previous frame bursts.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Tech Stack</h2>
+        <ul>
+          <li>Electron + Vite + React for UI shell.</li>
+          <li>Rust core with OpenEXR + wgpu backend.</li>
+          <li>IPC bridge for timeline, scopes, and metadata.</li>
+        </ul>
+      </section>
+    </main>
+
+    <div class="footer">
+      <div class="pill">Concept: EXR Player using Electron &amp; Rust byte engine</div>
+      <a class="button" href="#">Request a demo</a>
+    </div>
+  </body>
+</html>
