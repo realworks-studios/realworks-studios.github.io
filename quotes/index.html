@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Famous Quotes DB</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#222;--mute:#777;--accent:#8a5a2b;--line:#e3ded3}
+@media(prefers-color-scheme:dark){:root{--bg:#17161a;--card:#222126;--ink:#eee;--mute:#999;--accent:#e0a96d;--line:#33313a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,serif}
+header{padding:28px 16px 8px;text-align:center}
+h1{margin:0;font-size:2rem}
+main{max-width:900px;margin:0 auto;padding:0 16px 60px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;margin:16px 0;text-align:center}
+.hero blockquote{margin:0;font-size:1.4rem;font-style:italic}
+.hero cite{display:block;margin-top:10px;color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+input,select,textarea,button{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input[type=search]{flex:1;min-width:180px}
+button{cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+.card p{margin:0 0 8px;font-size:1.1rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mute);font-size:.9rem}
+.tag{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:1px 10px;font-size:.8rem;cursor:pointer}
+.actions{margin-left:auto;display:flex;gap:4px}
+.actions button{padding:2px 8px;font-size:.85rem}
+.fav{color:#d33}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:480px;width:92%}
+dialog form{display:grid;gap:10px}
+.count{color:var(--mute);margin:4px 0 12px}
+</style>
+</head>
+<body>
+<header><h1>📜 Famous Quotes DB</h1><div class="count" id="stats"></div></header>
+<main>
+  <section class="hero"><blockquote id="rq"></blockquote><cite id="ra"></cite>
+    <p><button id="shuffle">🎲 Another</button></p></section>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Search quotes or authors…">
+    <select id="cat"></select>
+    <select id="sort"><option value="author">Sort: Author</option><option value="new">Sort: Newest</option><option value="len">Sort: Shortest</option></select>
+    <button id="favOnly" title="Show favorites only">♡ Favorites</button>
+    <button class="primary" id="add">+ Add</button>
+  </div>
+  <div id="list"></div>
+  <div class="bar">
+    <button id="export">⬇ Export JSON</button>
+    <button id="import">⬆ Import JSON</button>
+    <button id="reset">Reset to defaults</button>
+    <input type="file" id="file" accept="application/json" hidden>
+  </div>
+</main>
+<dialog id="dlg"><form method="dialog" id="form">
+  <h3 id="dt">Add quote</h3>
+  <textarea name="text" rows="4" placeholder="Quote" required></textarea>
+  <input name="author" placeholder="Author" required>
+  <input name="category" placeholder="Category (e.g. Wisdom)" required>
+  <div><button value="cancel" formnovalidate>Cancel</button> <button class="primary" value="ok">Save</button></div>
+</form></dialog>
+<script>
+const SEED=[
+["The only thing we have to fear is fear itself.","Franklin D. Roosevelt","Courage"],
+["I think, therefore I am.","René Descartes","Philosophy"],
+["The unexamined life is not worth living.","Socrates","Philosophy"],
+["Be the change that you wish to see in the world.","Mahatma Gandhi","Inspiration"],
+["In the middle of difficulty lies opportunity.","Albert Einstein","Inspiration"],
+["Imagination is more important than knowledge.","Albert Einstein","Science"],
+["That's one small step for man, one giant leap for mankind.","Neil Armstrong","Science"],
+["I have a dream.","Martin Luther King Jr.","Courage"],
+["Injustice anywhere is a threat to justice everywhere.","Martin Luther King Jr.","Justice"],
+["The only thing necessary for the triumph of evil is for good men to do nothing.","Edmund Burke (attributed)","Justice"],
+["To be, or not to be, that is the question.","William Shakespeare","Literature"],
+["All the world's a stage, and all the men and women merely players.","William Shakespeare","Literature"],
+["Knowing yourself is the beginning of all wisdom.","Aristotle (attributed)","Wisdom"],
+["We are what we repeatedly do. Excellence, then, is not an act, but a habit.","Will Durant","Wisdom"],
+["A journey of a thousand miles begins with a single step.","Lao Tzu","Wisdom"],
+["The best way out is always through.","Robert Frost","Literature"],
+["Two roads diverged in a wood, and I—I took the one less traveled by.","Robert Frost","Literature"],
+["Whether you think you can, or you think you can't — you're right.","Henry Ford","Success"],
+["Stay hungry, stay foolish.","Steve Jobs","Success"],
+["The best way to predict the future is to invent it.","Alan Kay","Science"],
+["Life is what happens when you're busy making other plans.","John Lennon","Life"],
+["You only live once, but if you do it right, once is enough.","Mae West","Life"],
+["Not all those who wander are lost.","J.R.R. Tolkien","Literature"],
+["It is our choices that show what we truly are, far more than our abilities.","J.K. Rowling","Life"],
+["Do what you can, with what you have, where you are.","Theodore Roosevelt","Courage"],
+["It is not the critic who counts.","Theodore Roosevelt","Courage"],
+["Fall seven times, stand up eight.","Japanese proverb","Perseverance"],
+["I have not failed. I've just found 10,000 ways that won't work.","Thomas Edison","Perseverance"],
+["Genius is one percent inspiration and ninety-nine percent perspiration.","Thomas Edison","Perseverance"],
+["Success is not final, failure is not fatal: it is the courage to continue that counts.","Winston Churchill (attributed)","Perseverance"],
+["Never, never, never give up.","Winston Churchill","Perseverance"],
+["The only true wisdom is in knowing you know nothing.","Socrates (attributed)","Philosophy"],
+["Happiness depends upon ourselves.","Aristotle","Wisdom"],
+["He who has a why to live can bear almost any how.","Friedrich Nietzsche","Philosophy"],
+["God is dead.","Friedrich Nietzsche","Philosophy"],
+["Man is born free, and everywhere he is in chains.","Jean-Jacques Rousseau","Philosophy"],
+["The measure of intelligence is the ability to change.","Albert Einstein (attributed)","Science"],
+["If I have seen further, it is by standing on the shoulders of giants.","Isaac Newton","Science"],
+["Nothing in life is to be feared, it is only to be understood.","Marie Curie","Science"],
+["Be less curious about people and more curious about ideas.","Marie Curie (attributed)","Science"],
+["The important thing is not to stop questioning.","Albert Einstein","Science"],
+["I am no bird; and no net ensnares me.","Charlotte Brontë","Literature"],
+["It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.","Jane Austen","Literature"],
+["There is nothing either good or bad, but thinking makes it so.","William Shakespeare","Literature"],
+["The only way to do great work is to love what you do.","Steve Jobs","Success"],
+["Well done is better than well said.","Benjamin Franklin","Wisdom"],
+["An investment in knowledge pays the best interest.","Benjamin Franklin","Wisdom"],
+["I am the master of my fate, I am the captain of my soul.","William Ernest Henley","Courage"],
+["Courage is grace under pressure.","Ernest Hemingway","Courage"],
+["You must be the change you wish to see in the world.","Mahatma Gandhi (attributed)","Inspiration"],
+["The future belongs to those who believe in the beauty of their dreams.","Eleanor Roosevelt (attributed)","Inspiration"],
+["No one can make you feel inferior without your consent.","Eleanor Roosevelt (attributed)","Courage"],
+["Float like a butterfly, sting like a bee.","Muhammad Ali","Success"],
+["It always seems impossible until it's done.","Nelson Mandela (attributed)","Perseverance"],
+["Education is the most powerful weapon which you can use to change the world.","Nelson Mandela","Inspiration"],
+["Keep your face always toward the sunshine—and shadows will fall behind you.","Walt Whitman (attributed)","Life"],
+["Do one thing every day that scares you.","Eleanor Roosevelt (attributed)","Courage"],
+["The purpose of our lives is to be happy.","Dalai Lama","Life"],
+["Simplicity is the ultimate sophistication.","Leonardo da Vinci (attributed)","Wisdom"],
+["Everything you can imagine is real.","Pablo Picasso (attributed)","Art"],
+["Every artist was first an amateur.","Ralph Waldo Emerson","Art"],
+["Art enables us to find ourselves and lose ourselves at the same time.","Thomas Merton","Art"],
+["Painting is silent poetry, and poetry is painting that speaks.","Simonides (attributed)","Art"]
+];
+const KEY="quotesdb.v1";
+let db,favOnly=false;
+const $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function seed(){let t=Date.now();return SEED.map(([text,author,category],i)=>({id:"s"+i,text,author,category,fav:false,added:t-i}))}
+function load(){try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!Array.isArray(db))db=seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function cats(){return[...new Set(db.map(q=>q.category))].sort()}
+function renderCats(){const v=$("#cat").value;$("#cat").innerHTML='<option value="">All categories</option>'+cats().map(c=>`<option>${esc(c)}</option>`).join("");$("#cat").value=cats().includes(v)?v:""}
+function render(){
+  renderCats();
+  const t=$("#q").value.toLowerCase(),c=$("#cat").value,s=$("#sort").value;
+  let r=db.filter(q=>(!c||q.category===c)&&(!favOnly||q.fav)&&(!t||(q.text+" "+q.author).toLowerCase().includes(t)));
+  r.sort(s==="author"?(a,b)=>a.author.localeCompare(b.author):s==="new"?(a,b)=>b.added-a.added:(a,b)=>a.text.length-b.text.length);
+  $("#stats").textContent=`${db.length} quotes · ${new Set(db.map(q=>q.author)).size} authors · showing ${r.length}`;
+  $("#list").innerHTML=r.map(q=>`<div class="card" data-id="${q.id}"><p>“${esc(q.text)}”</p><div class="meta"><strong>— ${esc(q.author)}</strong><span class="tag" data-cat="${esc(q.category)}">${esc(q.category)}</span><span class="actions"><button data-a="fav" class="${q.fav?'fav':''}">${q.fav?'♥':'♡'}</button><button data-a="copy">Copy</button><button data-a="edit">Edit</button><button data-a="del">Delete</button></span></div></div>`).join("")||'<p class="count">No quotes match.</p>';
+}
+function random(){if(!db.length){$("#rq").textContent="No quotes yet.";$("#ra").textContent="";return}const q=db[Math.floor(Math.random()*db.length)];$("#rq").textContent="“"+q.text+"”";$("#ra").textContent="— "+q.author}
+let editing=null;
+function openDlg(q){editing=q;$("#dt").textContent=q?"Edit quote":"Add quote";const f=$("#form");f.text.value=q?.text||"";f.author.value=q?.author||"";f.category.value=q?.category||"";$("#dlg").showModal()}
+$("#dlg").addEventListener("close",()=>{if($("#dlg").returnValue!=="ok")return;const f=$("#form"),d={text:f.text.value.trim(),author:f.author.value.trim(),category:f.category.value.trim()};if(!d.text||!d.author||!d.category)return;
+  if(editing)Object.assign(editing,d);else db.push({id:uid(),...d,fav:false,added:Date.now()});save();render()});
+$("#list").addEventListener("click",e=>{
+  const tag=e.target.closest(".tag");if(tag){$("#cat").value=tag.dataset.cat;render();return}
+  const b=e.target.closest("button");if(!b)return;const q=db.find(x=>x.id===b.closest(".card").dataset.id);
+  if(b.dataset.a==="fav"){q.fav=!q.fav;save();render()}
+  else if(b.dataset.a==="edit")openDlg(q);
+  else if(b.dataset.a==="del"){if(confirm("Delete this quote?")){db=db.filter(x=>x!==q);save();render()}}
+  else if(b.dataset.a==="copy"){navigator.clipboard?.writeText(`“${q.text}” — ${q.author}`);b.textContent="Copied!";setTimeout(()=>b.textContent="Copy",900)}
+});
+["#q","#cat","#sort"].forEach(s=>$(s).addEventListener("input",render));
+$("#favOnly").onclick=()=>{favOnly=!favOnly;$("#favOnly").textContent=(favOnly?"♥":"♡")+" Favorites";render()};
+$("#add").onclick=()=>openDlg(null);
+$("#shuffle").onclick=random;
+$("#export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.download="quotes.json";a.click()};
+$("#import").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d))throw 0;
+  const have=new Set(db.map(q=>q.text+"|"+q.author));let n=0;
+  d.forEach(q=>{if(q&&q.text&&q.author&&!have.has(q.text+"|"+q.author)){db.push({id:uid(),text:String(q.text),author:String(q.author),category:String(q.category||"Uncategorized"),fav:!!q.fav,added:Date.now()});n++}});
+  save();render();alert(`Imported ${n} new quotes.`)}catch{alert("Invalid JSON file.")}e.target.value=""};
+$("#reset").onclick=()=>{if(confirm("Replace all quotes with the defaults?")){db=seed();save();render();random()}};
+load();render();random();
+</script>
+</body>
+</html>
